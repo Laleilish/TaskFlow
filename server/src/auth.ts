@@ -79,11 +79,13 @@ export async function verifySessionToken(
 ): Promise<boolean> {
   if (!token || !getCredentials()) return false;
   const parts = token.split(".");
-  if (parts.length !== 3 || parts[0] !== "v1") return false;
-  const expiry = Number(parts[1]);
+  if (parts.length !== 3) return false;
+  const [version, expiryText, signature] = parts;
+  if (version !== "v1" || !expiryText || !signature) return false;
+  const expiry = Number(expiryText);
   if (!Number.isFinite(expiry) || expiry < Date.now()) return false;
-  const expected = await sign(`v1.${parts[1]}`);
-  return safeEqual(parts[2], expected);
+  const expected = await sign(`v1.${expiryText}`);
+  return safeEqual(signature, expected);
 }
 
 export function readSessionCookie(

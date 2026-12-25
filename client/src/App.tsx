@@ -27,7 +27,8 @@ type IconName =
   | "trash"
   | "arrow"
   | "image"
-  | "close";
+  | "close"
+  | "logout";
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -47,9 +48,15 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
     arrow: <path d="m9 18 6-6-6-6"/>,
     image: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></>,
     close: <path d="m6 6 12 12M18 6 6 18"/>,
+    logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
+
+// Tombol keluar hanya relevan di deploy online (Vercel) yang punya sesi
+// login; saat jalan lokal tidak ada sesi, jadi tombolnya disembunyikan.
+const canLogout = typeof window !== "undefined" && !["localhost", "127.0.0.1"].includes(window.location.hostname);
+function logout() { window.location.href = "/api/logout"; }
 
 const priorityLabel: Record<Priority, string> = { high: "Tinggi", medium: "Sedang", low: "Rendah" };
 const statusLabel: Record<Status, string> = { todo: "Belum mulai", in_progress: "Dikerjakan", done: "Selesai" };
@@ -338,7 +345,7 @@ function AppNav({ page, categories, onNavigate, onAdd }: { page: Page; categorie
         {item(page === "calendar", "calendar", "Kalender", () => onNavigate("calendar"))}
       </nav>
       {categories.length ? <div className="sidebar-categories"><p className="sidebar-label">Kategori</p>{categories.slice(0, 6).map((category) => <button key={category.id} onClick={() => onNavigate("tasks", "all")}><i style={{ background: category.color }}/>{category.name}</button>)}</div> : null}
-      <div className="sidebar-settings">{item(page === "settings", "settings", "Pengaturan", () => onNavigate("settings"))}</div>
+      <div className="sidebar-settings">{item(page === "settings", "settings", "Pengaturan", () => onNavigate("settings"))}{canLogout ? item(false, "logout", "Keluar", logout) : null}</div>
     </aside>
     <nav className="mobile-nav" aria-label="Navigasi utama seluler">
       {item(page === "dashboard", "home", "Beranda", () => onNavigate("dashboard"))}
@@ -540,6 +547,7 @@ function SettingsPage({ workspace, onSaved }: { workspace: Workspace; onSaved: (
     setAppearance(value);
     if (value === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = value;
+    try { localStorage.setItem("taskflow-theme", value); } catch { /* abaikan */ }
     saveAppearance.mutate(value);
   }
 
@@ -549,6 +557,7 @@ function SettingsPage({ workspace, onSaved }: { workspace: Workspace; onSaved: (
     <section className="settings-section"><div className="settings-copy"><h2>Profil</h2><p>Nama ini dipakai dalam sapaan dashboard.</p></div><label className="field settings-control"><span>Nama</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama panggilan" maxLength={80}/></label></section>
     <section className="settings-section"><div className="settings-copy"><h2>Default tugas</h2><p>Nilai awal saat membuat tugas baru.</p></div><div className="settings-control two-fields"><label className="field"><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}><option value="high">Tinggi</option><option value="medium">Sedang</option><option value="low">Rendah</option></select></label><label className="field"><span>Kategori</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Tanpa kategori</option>{workspace.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div></section>
     <section className="settings-section categories-setting"><div className="settings-copy"><h2>Kategori</h2><p>Buat pengelompokan untuk kuliah, proyek, atau urusan pribadi.</p></div><div className="settings-control"><form className="category-form" onSubmit={submitCategory}><input aria-label="Nama kategori" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nama kategori baru" maxLength={60}/><div className="color-picks">{palette.map((value) => <button key={value} type="button" aria-label={`Pilih warna ${value}`} className={newColor === value ? "selected" : ""} style={{ background: value }} onClick={() => setNewColor(value)}/>)}</div><button className="button button-secondary" disabled={!newName.trim() || create.isPending}>Tambah</button></form><div className="category-list">{workspace.categories.map((item) => <div key={item.id}><span><i style={{ background: item.color }}/>{item.name}</span><button className="icon-button" aria-label={`Hapus kategori ${item.name}`} onClick={() => setDeleteCategoryId(item.id)}><Icon name="trash" size={16}/></button></div>)}</div></div></section>
+    {canLogout ? <section className="settings-section"><div className="settings-copy"><h2>Sesi</h2><p>Keluar dari TaskFlow di perangkat ini. Kamu perlu masuk lagi untuk membuka ruang kerja.</p></div><div className="settings-control"><button className="button button-secondary" onClick={logout}><Icon name="logout" size={16}/>Keluar</button></div></section> : null}
     <div className="settings-save"><button className="button button-primary" onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? "Menyimpan…" : "Simpan pengaturan"}</button></div>
     {deleteCategoryId !== null ? <ConfirmDialog title="Hapus kategori?" body="Tugas dalam kategori ini tetap ada, tetapi tidak lagi memiliki kategori." busy={remove.isPending} onCancel={() => setDeleteCategoryId(null)} onConfirm={() => remove.mutate(deleteCategoryId)}/> : null}
   </div>;
@@ -586,6 +595,7 @@ export function App() {
     const setting = workspaceQuery.data?.settings.appearance ?? "system";
     if (setting === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = setting;
+    if (workspaceQuery.data) { try { localStorage.setItem("taskflow-theme", setting); } catch { /* abaikan */ } }
   }, [workspaceQuery.data?.settings.appearance]);
 
   const title = page === "dashboard" ? "Beranda" : page === "tasks" ? "Tugas" : page === "schedule" ? "Jadwal" : page === "calendar" ? "Kalender" : "Pengaturan";
