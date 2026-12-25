@@ -1,4 +1,5 @@
-import { useEffect, useState, type DragEvent, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import gsap from "gsap";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 
@@ -58,6 +59,26 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 const canLogout = typeof window !== "undefined" && !["localhost", "127.0.0.1"].includes(window.location.hostname);
 function logout() { window.location.href = "/api/logout"; }
 
+function useEscapeKey(onClose: () => void) {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose]);
+}
+
+function useScrollLock() {
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+}
+
+function motionAllowed(): boolean {
+  return typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 const priorityLabel: Record<Priority, string> = { high: "Tinggi", medium: "Sedang", low: "Rendah" };
 const statusLabel: Record<Status, string> = { todo: "Belum mulai", in_progress: "Dikerjakan", done: "Selesai" };
 const palette = ["#176b87", "#c64a32", "#417a59", "#b47814", "#765d9d", "#606a64"];
@@ -95,10 +116,6 @@ function formatLongDate(value: string | Date): string {
 
 function formatDateTime(value: string): string {
   return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
-}
-
-function formatTime(value: string): string {
-  return new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 }
 
 function toInputDateTime(value?: string): string {
@@ -165,8 +182,17 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
 
 function TaskRow({ task, onToggle, onEdit, compact = false }: { task: Task; onToggle: (task: Task) => void; onEdit: (task: Task) => void; compact?: boolean }) {
   const overdue = task.status !== "done" && new Date(task.deadline_at).getTime() < Date.now();
+  const checkRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = checkRef.current;
+    if (!el || task.status !== "done" || !motionAllowed()) return;
+    const tween = gsap.fromTo(el, { scale: .55 }, { scale: 1, duration: .4, ease: "back.out(3)", clearProps: "transform" });
+    return () => { tween.kill(); };
+  }, [task.status]);
+
   return <article className={`task-row ${task.status === "done" ? "is-done" : ""} ${compact ? "is-compact" : ""}`}>
-    <button className="task-check" aria-label={task.status === "done" ? `Buka kembali ${task.title}` : `Selesaikan ${task.title}`} onClick={() => onToggle(task)}>
+    <button ref={checkRef} className="task-check" aria-label={task.status === "done" ? `Buka kembali ${task.title}` : `Selesaikan ${task.title}`} onClick={() => onToggle(task)}>
       {task.status === "done" ? <Icon name="check" size={15}/> : null}
     </button>
     <button className="task-main" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>
@@ -183,6 +209,8 @@ function TaskRow({ task, onToggle, onEdit, compact = false }: { task: Task; onTo
 }
 
 function Modal({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
+  useEscapeKey(onClose);
+  useScrollLock();
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="modal" role="dialog" aria-modal="true" aria-label={label}>
       <button className="icon-button modal-close" aria-label="Tutup" onClick={onClose}><Icon name="close"/></button>
@@ -192,6 +220,8 @@ function Modal({ children, onClose, label }: { children: ReactNode; onClose: () 
 }
 
 function PhotoViewer({ src, onClose }: { src: string; onClose: () => void }) {
+  useEscapeKey(onClose);
+  useScrollLock();
   return <div className="photo-viewer" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran foto" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <button type="button" className="photo-viewer-close" aria-label="Tutup pratinjau foto" onClick={onClose}><Icon name="close"/></button>
     <img src={src} alt="Lampiran foto tugas ukuran penuh"/>
@@ -199,6 +229,8 @@ function PhotoViewer({ src, onClose }: { src: string; onClose: () => void }) {
 }
 
 function ConfirmDialog({ title, body, busy = false, onCancel, onConfirm }: { title: string; body: string; busy?: boolean; onCancel: () => void; onConfirm: () => void }) {
+  useEscapeKey(onCancel);
+  useScrollLock();
   return <div className="confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onCancel(); }}>
     <section className="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
       <div className="confirm-icon"><Icon name="trash" size={20}/></div>
@@ -266,7 +298,7 @@ function TaskForm({ task, categories, defaults, onSubmit, onDelete, onClose, bus
     });
   }
 
-  return <Modal label={task ? "Edit tugas" : "Tambah tugas"} onClose={onClose}>
+  return <Modal label={task ? "Edit tugas" : "Tambah tugas"} onClose={() => { if (viewPhoto) { setViewPhoto(false); return; } if (confirmDelete) { setConfirmDelete(false); return; } onClose(); }}>
     <form onSubmit={submit} className="task-form">
       <div className="modal-heading"><span className="section-kicker">{task ? "Rincian tugas" : "Tugas baru"}</span><h2>{task ? "Edit tugas" : "Apa yang perlu dikerjakan?"}</h2></div>
       <label className="field"><span>Judul</span><input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Contoh: Susun kerangka presentasi" required /></label>
@@ -278,12 +310,12 @@ function TaskForm({ task, categories, defaults, onSubmit, onDelete, onClose, bus
       </div>
       <div className="form-grid">
         <label className="field"><span>Deadline</span><input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} required /></label>
-        <label className="field"><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}><option value="high">Tinggi</option><option value="medium">Sedang</option><option value="low">Rendah</option></select></label>
+        <label className="field"><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>{Object.entries(priorityLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       </div>
-      {task ? <label className="field"><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value as Status)}><option value="todo">Belum mulai</option><option value="in_progress">Dikerjakan</option><option value="done">Selesai</option></select></label> : null}
+      {task ? <label className="field"><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value as Status)}>{Object.entries(statusLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label> : null}
       <label className="field"><span>Kategori <em>opsional</em></span><select value={categoryId} disabled={showCategory} onChange={(e) => setCategoryId(e.target.value)}><option value="">Tanpa kategori</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
       {showCategory ? <div className="new-category"><input aria-label="Nama kategori baru" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Nama kategori baru" maxLength={60}/><div className="color-picks" aria-label="Warna kategori">{palette.map((value) => <button key={value} type="button" aria-label={`Pilih warna ${value}`} className={categoryColor === value ? "selected" : ""} style={{ background: value }} onClick={() => setCategoryColor(value)}/>)}</div></div> : null}
-      <button type="button" className="text-button" onClick={() => { setShowCategory(!showCategory); setNewCategory(""); }}>{showCategory ? "Pilih kategori yang ada" : "+ Buat kategori baru"}</button>
+      <button type="button" className="text-button" onClick={() => { setShowCategory(!showCategory); setNewCategory(""); }}>{showCategory ? "Pilih kategori yang ada" : <><Icon name="plus" size={14}/>Buat kategori baru</>}</button>
       <div className="form-actions">{task && onDelete ? <button type="button" className="delete-link" onClick={() => setConfirmDelete(true)}><Icon name="trash" size={16}/>Hapus</button> : <span/>}<div><button type="button" className="button button-ghost" onClick={onClose}>Batal</button><button className="button button-primary" disabled={busy || photoBusy || !title.trim()}>{busy ? "Menyimpan…" : photoBusy ? "Memproses foto…" : "Simpan tugas"}</button></div></div>
     </form>
     {confirmDelete && onDelete ? <ConfirmDialog title="Hapus tugas?" body="Tugas ini akan dihapus permanen dan tidak bisa dipulihkan." busy={busy} onCancel={() => setConfirmDelete(false)} onConfirm={onDelete}/> : null}
@@ -317,7 +349,7 @@ function ScheduleForm({ schedule, onSubmit, onDelete, onClose, busy }: {
     });
   }
 
-  return <Modal label={schedule ? "Edit jadwal" : "Tambah jadwal"} onClose={onClose}>
+  return <Modal label={schedule ? "Edit jadwal" : "Tambah jadwal"} onClose={() => { if (confirmDelete) { setConfirmDelete(false); return; } onClose(); }}>
     <form onSubmit={submit} className="task-form">
       <div className="modal-heading"><span className="section-kicker">{schedule ? "Rincian kegiatan" : "Kegiatan rutin"}</span><h2>{schedule ? "Edit jadwal" : "Tambah ke jadwal mingguan"}</h2></div>
       <label className="field"><span>Kegiatan</span><input autoFocus value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="Contoh: Kuliah Pemrograman Web" required /></label>
@@ -334,10 +366,10 @@ function ScheduleForm({ schedule, onSubmit, onDelete, onClose, busy }: {
 }
 
 function AppNav({ page, categories, onNavigate, onAdd }: { page: Page; categories: Category[]; onNavigate: (page: Page, preset?: TaskPreset) => void; onAdd: () => void }) {
-  const item = (active: boolean, icon: IconName, label: string, action: () => void) => <button className={`nav-item ${active ? "active" : ""}`} onClick={action}><Icon name={icon}/><span>{label}</span></button>;
+  const item = (active: boolean, icon: IconName, label: string, action: () => void) => <button className={`nav-item ${active ? "active" : ""}`} aria-current={active ? "page" : undefined} onClick={action}><Icon name={icon}/><span>{label}</span></button>;
   return <>
     <aside className="sidebar">
-      <div className="sidebar-top"><p className="sidebar-label">Ruang kerja</p><button className="button button-primary sidebar-add" onClick={onAdd}><Icon name="plus"/>{page === "schedule" ? "Tambah jadwal" : "Tambah tugas"}</button></div>
+      <div className="sidebar-top"><p className="sidebar-label">Ruang kerja</p></div>
       <nav aria-label="Navigasi utama">
         {item(page === "dashboard", "home", "Beranda", () => onNavigate("dashboard"))}
         {item(page === "tasks", "list", "Semua tugas", () => onNavigate("tasks", "all"))}
@@ -371,11 +403,27 @@ function Dashboard({ tasks, profileName, onToggle, onEdit, onAdd, onSeeAll }: { 
   const completed = tasks.filter((task) => task.status === "done").length;
   const progress = weekTasks.length ? Math.round(doneThisWeek / weekTasks.length * 100) : 0;
   const name = profileName.trim();
+  const ringRef = useRef<HTMLDivElement>(null);
+  const ringValueRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const ring = ringRef.current;
+    if (!ring) return;
+    if (!motionAllowed()) {
+      ring.style.setProperty("--progress", `${progress * 3.6}deg`);
+      if (ringValueRef.current) ringValueRef.current.textContent = `${progress}%`;
+      return;
+    }
+    const counter = { value: 0 };
+    const ringTween = gsap.fromTo(ring, { "--progress": "0deg" }, { "--progress": `${progress * 3.6}deg`, duration: 1, ease: "power2.out" });
+    const countTween = gsap.to(counter, { value: progress, duration: 1, ease: "power2.out", onUpdate: () => { if (ringValueRef.current) ringValueRef.current.textContent = `${Math.round(counter.value)}%`; } });
+    return () => { ringTween.kill(); countTween.kill(); };
+  }, [progress]);
 
   return <div className="page dashboard-page">
     <header className="dashboard-heading"><div><p className="eyebrow">{formatLongDate(new Date())}</p><h1>{getGreeting()}{name ? `, ${name}` : ""}.</h1><p>{activeThisWeek.length ? `${activeThisWeek.length} tugas menunggu perhatianmu dalam 7 hari ke depan.` : "Tujuh hari ke depan masih lapang."}</p></div><button className="button button-primary desktop-only" onClick={onAdd}><Icon name="plus"/>Tambah tugas</button></header>
     <section className="focus-panel" aria-labelledby="week-title">
-      <div className="focus-header"><div><span className="section-kicker">Fokus utama</span><h2 id="week-title">7 hari ke depan</h2></div><div className="progress-ring" style={{ "--progress": `${progress * 3.6}deg` } as React.CSSProperties}><span>{progress}%</span></div></div>
+      <div className="focus-header"><div><span className="section-kicker">Fokus utama</span><h2 id="week-title">7 hari ke depan</h2></div><div ref={ringRef} className="progress-ring" style={{ "--progress": `${progress * 3.6}deg` } as React.CSSProperties}><span ref={ringValueRef}>{progress}%</span></div></div>
       {weekTasks.length ? <div className="focus-list">{weekTasks.map((task) => <TaskRow key={task.id} task={task} onToggle={onToggle} onEdit={onEdit} compact/>)}</div> : <EmptyState title="Belum ada deadline dalam 7 hari" body="Tambahkan tugas untuk mengubah daftar kosong ini menjadi rencana yang jelas." action={<button className="button button-secondary" onClick={onAdd}><Icon name="plus"/>Tambah tugas pertama</button>}/>} 
     </section>
     <section className="summary-strip" aria-label="Ringkasan tugas"><div><strong>{tasks.length}</strong><span>Semua tugas</span></div><div><strong>{tasks.length - completed}</strong><span>Masih aktif</span></div><div><strong>{completed}</strong><span>Selesai</span></div></section>
@@ -413,8 +461,8 @@ function TasksPage({ tasks, categories, preset, query, onToggle, onEdit, onAdd }
   const heading = preset === "completed" ? "Tugas selesai" : preset === "upcoming" ? "Tugas mendatang" : preset === "today" ? "Tugas hari ini" : "Semua tugas";
   return <div className="page"><header className="page-heading"><div><span className="section-kicker">Daftar kerja</span><h1>{heading}</h1><p>{filtered.length} tugas ditampilkan</p></div><button className="button button-primary desktop-only" onClick={onAdd}><Icon name="plus"/>Tambah tugas</button></header>
     <section className="filter-bar" aria-label="Filter tugas">
-      <label><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value as "all" | Status)}><option value="all">Semua</option><option value="todo">Belum mulai</option><option value="in_progress">Dikerjakan</option><option value="done">Selesai</option></select></label>
-      <label><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as "all" | Priority)}><option value="all">Semua</option><option value="high">Tinggi</option><option value="medium">Sedang</option><option value="low">Rendah</option></select></label>
+      <label><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value as "all" | Status)}><option value="all">Semua</option>{Object.entries(statusLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as "all" | Priority)}><option value="all">Semua</option>{Object.entries(priorityLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label><span>Kategori</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="all">Semua</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <label><span>Deadline</span><select value={deadline} onChange={(e) => setDeadline(e.target.value as typeof deadline)}><option value="all">Semua</option><option value="today">Hari ini</option><option value="week">7 hari</option><option value="upcoming">Mendatang</option><option value="overdue">Terlambat</option></select></label>
     </section>
@@ -502,7 +550,7 @@ function SchedulePage({ schedules, onEdit, onMove, onAdd, movingId }: { schedule
         })}
       </div>
     </div>
-    {!schedules.length ? <div className="schedule-empty"><p>Jadwal mingguanmu masih kosong.</p><button className="text-button" onClick={onAdd}>+ Tambah kegiatan pertama</button></div> : null}
+    {!schedules.length ? <div className="schedule-empty"><p>Jadwal mingguanmu masih kosong.</p><button className="text-button" onClick={onAdd}><Icon name="plus" size={14}/>Tambah kegiatan pertama</button></div> : null}
     <p className="schedule-hint" aria-live="polite">{movingId !== null ? "Menyimpan perpindahan jadwal…" : "Jadwal ini berulang setiap minggu dan terpisah dari tugas serta kalender."}</p>
   </div>;
 }
@@ -510,6 +558,14 @@ function SchedulePage({ schedules, onEdit, onMove, onAdd, movingId }: { schedule
 function CalendarPage({ tasks, onToggle, onEdit }: { tasks: Task[]; onToggle: (task: Task) => void; onEdit: (task: Task) => void }) {
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selected, setSelected] = useState(localDateKey(new Date()));
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !motionAllowed()) return;
+    const tween = gsap.fromTo(grid.children, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .25, stagger: .006, ease: "power1.out", clearProps: "opacity,transform" });
+    return () => { tween.kill(); };
+  }, [month]);
   const firstOffset = (month.getDay() + 6) % 7;
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const cells: Array<number | null> = [...Array.from({ length: firstOffset }, () => null), ...Array.from({ length: days }, (_, index) => index + 1)];
@@ -518,7 +574,7 @@ function CalendarPage({ tasks, onToggle, onEdit }: { tasks: Task[]; onToggle: (t
   const monthLabel = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(month);
 
   return <div className="page calendar-page"><header className="page-heading"><div><span className="section-kicker">Deadline</span><h1>Kalender</h1><p>Pilih tanggal untuk melihat tugasnya.</p></div></header>
-    <div className="calendar-layout"><section className="calendar-card"><div className="calendar-toolbar"><button className="icon-button" aria-label="Bulan sebelumnya" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><Icon name="arrow" size={18}/></button><h2>{monthLabel}</h2><button className="icon-button next" aria-label="Bulan berikutnya" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><Icon name="arrow" size={18}/></button></div><div className="calendar-grid weekday-row">{["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((day) => <span key={day}>{day}</span>)}</div><div className="calendar-grid">{cells.map((day, index) => {
+    <div className="calendar-layout"><section className="calendar-card"><div className="calendar-toolbar"><button className="icon-button" aria-label="Bulan sebelumnya" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><Icon name="arrow" size={18}/></button><h2>{monthLabel}</h2><button className="icon-button" aria-label="Bulan berikutnya" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><Icon name="arrow" size={18}/></button></div><div className="calendar-grid weekday-row">{["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((day) => <span key={day}>{day}</span>)}</div><div className="calendar-grid" ref={gridRef}>{cells.map((day, index) => {
       if (!day) return <span className="calendar-blank" key={`blank-${index}`}/>;
       const key = localDateKey(new Date(month.getFullYear(), month.getMonth(), day));
       const dayTasks = tasks.filter((task) => localDateKey(task.deadline_at) === key);
@@ -555,7 +611,7 @@ function SettingsPage({ workspace, onSaved }: { workspace: Workspace; onSaved: (
   return <div className="page settings-page"><header className="page-heading"><div><span className="section-kicker">Preferensi</span><h1>Pengaturan</h1><p>Sesuaikan TaskFlow dengan caramu bekerja.</p></div></header>
     <section className="settings-section"><div className="settings-copy"><h2>Tampilan</h2><p>Perubahan tema diterapkan dan disimpan seketika.</p></div><div className="segmented" role="group" aria-label="Pilihan tampilan">{(["light", "dark", "system"] as const).map((value) => <button key={value} className={appearance === value ? "active" : ""} aria-pressed={appearance === value} onClick={() => changeAppearance(value)}>{value === "light" ? "Terang" : value === "dark" ? "Gelap" : "Sistem"}</button>)}</div></section>
     <section className="settings-section"><div className="settings-copy"><h2>Profil</h2><p>Nama ini dipakai dalam sapaan dashboard.</p></div><label className="field settings-control"><span>Nama</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama panggilan" maxLength={80}/></label></section>
-    <section className="settings-section"><div className="settings-copy"><h2>Default tugas</h2><p>Nilai awal saat membuat tugas baru.</p></div><div className="settings-control two-fields"><label className="field"><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}><option value="high">Tinggi</option><option value="medium">Sedang</option><option value="low">Rendah</option></select></label><label className="field"><span>Kategori</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Tanpa kategori</option>{workspace.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div></section>
+    <section className="settings-section"><div className="settings-copy"><h2>Default tugas</h2><p>Nilai awal saat membuat tugas baru.</p></div><div className="settings-control two-fields"><label className="field"><span>Prioritas</span><select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>{Object.entries(priorityLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="field"><span>Kategori</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Tanpa kategori</option>{workspace.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div></section>
     <section className="settings-section categories-setting"><div className="settings-copy"><h2>Kategori</h2><p>Buat pengelompokan untuk kuliah, proyek, atau urusan pribadi.</p></div><div className="settings-control"><form className="category-form" onSubmit={submitCategory}><input aria-label="Nama kategori" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nama kategori baru" maxLength={60}/><div className="color-picks">{palette.map((value) => <button key={value} type="button" aria-label={`Pilih warna ${value}`} className={newColor === value ? "selected" : ""} style={{ background: value }} onClick={() => setNewColor(value)}/>)}</div><button className="button button-secondary" disabled={!newName.trim() || create.isPending}>Tambah</button></form><div className="category-list">{workspace.categories.map((item) => <div key={item.id}><span><i style={{ background: item.color }}/>{item.name}</span><button className="icon-button" aria-label={`Hapus kategori ${item.name}`} onClick={() => setDeleteCategoryId(item.id)}><Icon name="trash" size={16}/></button></div>)}</div></div></section>
     {canLogout ? <section className="settings-section"><div className="settings-copy"><h2>Sesi</h2><p>Keluar dari TaskFlow di perangkat ini. Kamu perlu masuk lagi untuk membuka ruang kerja.</p></div><div className="settings-control"><button className="button button-secondary" onClick={logout}><Icon name="logout" size={16}/>Keluar</button></div></section> : null}
     <div className="settings-save"><button className="button button-primary" onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? "Menyimpan…" : "Simpan pengaturan"}</button></div>
@@ -569,6 +625,8 @@ export function App() {
   const [preset, setPreset] = useState<TaskPreset>("all");
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState<Task | null | undefined>(undefined);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null | undefined>(undefined);
   const [toast, setToast] = useState("");
@@ -587,9 +645,40 @@ export function App() {
   const deleteSchedule = useMutation({ mutationFn: (id: number) => api.deleteSchedule({ id }), onSuccess: async () => { setEditingSchedule(undefined); await refresh(); showToast("Jadwal dihapus"); }});
   const deleteTask = useMutation({ mutationFn: (id: number) => api.deleteTask({ id }), onSuccess: async () => { setEditing(undefined); await refresh(); showToast("Tugas dihapus"); }});
 
-  function showToast(message: string) { setToast(message); window.setTimeout(() => setToast(""), 2400); }
+  const toastRef = useRef<HTMLDivElement>(null);
+  const toastTimer = useRef<number | null>(null);
+  const toastSeq = useRef(0);
+
+  function showToast(message: string) {
+    const seq = ++toastSeq.current;
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    if (toastRef.current) {
+      gsap.killTweensOf(toastRef.current);
+      gsap.set(toastRef.current, { opacity: 1, y: 0, xPercent: -50 });
+    }
+    setToast(message);
+    toastTimer.current = window.setTimeout(() => {
+      const el = toastRef.current;
+      if (!el || !motionAllowed()) { setToast(""); return; }
+      el.style.animation = "none";
+      gsap.to(el, { opacity: 0, y: 8, xPercent: -50, duration: .2, ease: "power1.in", onComplete: () => { if (toastSeq.current === seq) setToast(""); } });
+    }, 2400);
+  }
   function navigate(next: Page, nextPreset: TaskPreset = "all") { setPage(next); setPreset(nextPreset); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function toggle(task: Task) { toggleTask.mutate({ id: task.id, status: task.status === "done" ? "todo" : "done" }); }
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const el = pageRef.current;
+    if (!el || !motionAllowed()) return;
+    const items = el.querySelectorAll(".page > *");
+    if (!items.length) return;
+    const tween = gsap.fromTo(items, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .32, stagger: .045, ease: "power2.out", clearProps: "opacity,transform" });
+    return () => { tween.kill(); };
+  }, [page, preset]);
 
   useEffect(() => {
     const setting = workspaceQuery.data?.settings.appearance ?? "system";
@@ -601,16 +690,16 @@ export function App() {
   const title = page === "dashboard" ? "Beranda" : page === "tasks" ? "Tugas" : page === "schedule" ? "Jadwal" : page === "calendar" ? "Kalender" : "Pengaturan";
   const taskError = createTask.error ?? updateTask.error ?? deleteTask.error ?? createSchedule.error ?? updateSchedule.error ?? moveSchedule.error ?? deleteSchedule.error;
 
-  if (workspaceQuery.isPending) return <main className="loading-screen"><div className="loading-line"/><p>Menyiapkan ruang kerja…</p></main>;
-  if (workspaceQuery.error || !workspaceQuery.data) return <main className="error-screen"><div className="empty-mark"><Icon name="close"/></div><h1>Ruang kerja belum dapat dimuat</h1><p>Coba muat ulang untuk menyambungkan kembali data tugasmu.</p><button className="button button-primary" onClick={() => workspaceQuery.refetch()}>Muat ulang</button></main>;
+  if (workspaceQuery.isPending) return <main className="loading-screen" role="status" aria-live="polite" aria-busy="true"><div className="loading-line"/><p>Menyiapkan ruang kerja…</p></main>;
+  if (workspaceQuery.error || !workspaceQuery.data) return <main className="error-screen" role="alert"><div className="empty-mark"><Icon name="close"/></div><h1>Ruang kerja belum dapat dimuat</h1><p>Coba muat ulang untuk menyambungkan kembali data tugasmu.</p><button className="button button-primary" onClick={() => workspaceQuery.refetch()}>Muat ulang</button></main>;
 
   const workspace = workspaceQuery.data;
   return <div className="app-shell">
     <AppNav page={page} categories={workspace.categories} onNavigate={navigate} onAdd={() => page === "schedule" ? setEditingSchedule(null) : setEditing(null)}/>
     <div className="content-shell">
-      <header className="topbar"><div className="mobile-page-title">{title}</div><div className={`search-box ${searchOpen ? "open" : ""}`}><Icon name="search" size={17}/><input aria-label="Cari tugas" placeholder="Cari judul, deskripsi, kategori…" value={search} onFocus={() => setSearchOpen(true)} onChange={(e) => { setSearch(e.target.value); if (e.target.value) navigate("tasks", "all"); }}/>{search ? <button aria-label="Hapus pencarian" onClick={() => setSearch("")}><Icon name="close" size={15}/></button> : null}</div><button className="icon-button mobile-search" aria-label="Cari tugas" onClick={() => setSearchOpen(!searchOpen)}><Icon name="search"/></button></header>
+      <header className="topbar"><div className="mobile-page-title">{title}</div><div className={`search-box ${searchOpen ? "open" : ""}`}><Icon name="search" size={17}/><input ref={searchInputRef} aria-label="Cari tugas" placeholder="Cari judul, deskripsi, kategori…" value={search} onFocus={() => setSearchOpen(true)} onChange={(e) => { setSearch(e.target.value); if (e.target.value) navigate("tasks", "all"); }}/>{search ? <button aria-label="Hapus pencarian" onClick={() => setSearch("")}><Icon name="close" size={15}/></button> : null}</div><button className="icon-button mobile-search" aria-label={searchOpen ? "Tutup pencarian" : "Cari tugas"} onClick={() => { if (searchOpen) setSearch(""); setSearchOpen(!searchOpen); }}><Icon name={searchOpen ? "close" : "search"}/></button></header>
       <main className="main-content">
-        <div key={`${page}-${preset}`} className="page-transition">
+        <div key={`${page}-${preset}`} ref={pageRef} className="page-transition">
           {page === "dashboard" ? <Dashboard tasks={workspace.tasks} profileName={workspace.settings.profile_name} onToggle={toggle} onEdit={setEditing} onAdd={() => setEditing(null)} onSeeAll={() => navigate("tasks", "upcoming")}/> : null}
           {page === "tasks" ? <TasksPage tasks={workspace.tasks} categories={workspace.categories} preset={preset} query={search} onToggle={toggle} onEdit={setEditing} onAdd={() => setEditing(null)}/> : null}
           {page === "schedule" ? <SchedulePage schedules={workspace.schedules} onEdit={setEditingSchedule} onAdd={() => setEditingSchedule(null)} onMove={(schedule, dayOfWeek) => moveSchedule.mutate({ schedule, dayOfWeek })} movingId={moveSchedule.isPending ? moveSchedule.variables?.schedule.id ?? null : null}/> : null}
@@ -621,7 +710,7 @@ export function App() {
     </div>
     {editing !== undefined ? <TaskForm task={editing} categories={workspace.categories} defaults={workspace.settings} busy={createTask.isPending || updateTask.isPending} onClose={() => setEditing(undefined)} onDelete={editing ? () => deleteTask.mutate(editing.id) : undefined} onSubmit={(value) => editing ? updateTask.mutate({ id: editing.id, ...value }) : createTask.mutate(value)}/> : null}
     {editingSchedule !== undefined ? <ScheduleForm schedule={editingSchedule} busy={createSchedule.isPending || updateSchedule.isPending || deleteSchedule.isPending} onClose={() => setEditingSchedule(undefined)} onDelete={editingSchedule ? () => deleteSchedule.mutate(editingSchedule.id) : undefined} onSubmit={(value) => editingSchedule ? updateSchedule.mutate({ id: editingSchedule.id, ...value }) : createSchedule.mutate(value)}/> : null}
-    {toast ? <div className="toast" role="status"><Icon name="check" size={16}/>{toast}</div> : null}
+    {toast ? <div ref={toastRef} className="toast" role="status"><Icon name="check" size={16}/>{toast}</div> : null}
     {taskError ? <div className="error-toast" role="alert">Gagal menyimpan. Coba lagi.</div> : null}
   </div>;
 }
