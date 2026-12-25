@@ -1,15 +1,17 @@
 // Entry point server lokal: jalankan dengan `bun ./server/src/local.ts`
 // (atau `bun run start` untuk build client + serve sekaligus).
-// Database SQLite dibuat otomatis sebagai taskflow.db di root proyek.
+// Database SQLite lokal dibuat otomatis di data/taskflow.db (di-gitignore).
 import { Database } from 'bun:sqlite';
 import { drizzle } from 'drizzle-orm/bun-sqlite';
-import { readdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Actions } from './actions.js';
 import * as schema from './schema.js';
 
 const root = path.resolve(import.meta.dir, '../..');
-const sqlite = new Database(path.join(root, 'taskflow.db'));
+const dataDir = path.join(root, 'data');
+await mkdir(dataDir, { recursive: true });
+const sqlite = new Database(path.join(dataDir, 'taskflow.db'));
 sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
 sqlite.exec(
   'CREATE TABLE IF NOT EXISTS __migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)',

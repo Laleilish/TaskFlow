@@ -27,8 +27,8 @@ Lalu buka http://localhost:3000 di browser.
 - `bun run start` = build client lalu jalankan server lokal.
 - `bun run serve` = jalankan server saja (client sudah ter-build).
 - Port bisa diganti lewat environment variable `PORT`, mis. `PORT=8080 bun run start`.
-- Data tersimpan di file `taskflow.db` (SQLite) di root proyek, dibuat
-  otomatis saat pertama jalan. Hapus file itu kalau mau mulai dari kosong.
+- Data tersimpan di file `data/taskflow.db` (SQLite) di folder `data/`,
+  dibuat otomatis saat pertama jalan. Hapus file itu kalau mau mulai dari kosong.
 - Versi lokal ini mulai dari database kosong dan tidak terhubung ke data
   TaskFlow hosted di Muse.
 
