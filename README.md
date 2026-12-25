@@ -34,7 +34,9 @@ Lalu buka http://localhost:3000 di browser.
 
 ## Struktur
 
-- `client/` — frontend React (`src/App.tsx` UI utama, `src/api.ts` RPC client)
+- `client/` — frontend React: entry `src/main.tsx`, shell aplikasi di
+  `src/App.tsx`, halaman di `src/pages/`, komponen di `src/components/`,
+  helper dan tipe di `src/lib/` dan `src/types.ts`, RPC client di `src/api.ts`
 - `server/` — server actions (`src/actions.ts`), skema database
   (`src/schema.ts`), migrasi ter-embed (`src/migrations.ts`), halaman
   login/setup (`src/auth-pages.ts`), dan entry server lokal (`src/local.ts`)
