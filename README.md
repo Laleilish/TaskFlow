@@ -39,7 +39,8 @@ Lalu buka http://localhost:3000 di browser.
   (`src/schema.ts`), migrasi ter-embed (`src/migrations.ts`), dan entry
   server lokal (`src/local.ts`)
 - `api/actions.ts` — endpoint serverless Vercel (database Turso)
-- `middleware.ts` — gerbang password HTTP Basic Auth untuk deploy Vercel
+- `middleware.ts` — halaman login + pemeriksaan cookie sesi untuk deploy Vercel
+- `api/login.ts` / `api/logout.ts` — endpoint login/logout (kredensial dari env, sesi 30 hari)
 - `drizzle/` — migrasi SQL database
 - `vendor/space-sdk/` — pengganti lokal `@hatch/space-sdk` (SDK internal
   Muse tempat aplikasi ini awalnya dibangun) dengan permukaan API yang sama,
@@ -65,13 +66,13 @@ Langkahnya:
    `vercel.json`, tidak perlu diubah.
 4. Sebelum deploy, isi **Environment Variables** (lihat `.env.example`):
    - `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` dari langkah 1.
-   - `TASKFLOW_USER` dan `TASKFLOW_PASSWORD` untuk gerbang password.
-5. Deploy. Buka URL-nya, browser akan meminta username + password
-   dari langkah 4, lalu TaskFlow siap dipakai dari mana saja.
+   - `TASKFLOW_USER` dan `TASKFLOW_PASSWORD` untuk halaman login.
+5. Deploy. Buka URL-nya, masuk lewat halaman login pakai username +
+   password dari langkah 4 (sesi berlaku 30 hari; keluar lewat
+   `/api/logout`), lalu TaskFlow siap dipakai dari mana saja.
 
-Penting soal keamanan: TaskFlow tidak punya login sendiri dan URL
-Vercel itu publik, jadi gerbang password di `middleware.ts` wajib
-diisi. Kalau `TASKFLOW_USER`/`TASKFLOW_PASSWORD` kosong, situs sengaja
+Penting soal keamanan: URL Vercel itu publik, jadi kredensial login
+(`TASKFLOW_USER`/`TASKFLOW_PASSWORD`) wajib diisi. Kalau `TASKFLOW_USER`/`TASKFLOW_PASSWORD` kosong, situs sengaja
 ditutup dengan pesan penjelasan, bukan dibuka untuk umum. Jangan
 commit file `.env` asli atau token Turso ke GitHub.
 
