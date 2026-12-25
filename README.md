@@ -36,10 +36,11 @@ Lalu buka http://localhost:3000 di browser.
 
 - `client/` — frontend React (`src/App.tsx` UI utama, `src/api.ts` RPC client)
 - `server/` — server actions (`src/actions.ts`), skema database
-  (`src/schema.ts`), migrasi ter-embed (`src/migrations.ts`), dan entry
-  server lokal (`src/local.ts`)
+  (`src/schema.ts`), migrasi ter-embed (`src/migrations.ts`), halaman
+  login/setup (`src/auth-pages.ts`), dan entry server lokal (`src/local.ts`)
 - `api/actions.ts` — endpoint serverless Vercel (database Turso)
-- `middleware.ts` — halaman login + pemeriksaan cookie sesi untuk deploy Vercel
+- `middleware.ts` — pemeriksaan cookie sesi untuk deploy Vercel (tampilan
+  halaman login/setup ada di `server/src/auth-pages.ts`)
 - `api/login.ts` / `api/logout.ts` — endpoint login/logout (kredensial dari env, sesi 30 hari)
 - `drizzle/` — migrasi SQL database
 - `vendor/space-sdk/` — pengganti lokal `@hatch/space-sdk` (SDK internal
