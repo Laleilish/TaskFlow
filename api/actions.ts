@@ -1,5 +1,6 @@
-import { createClient } from "@libsql/client/web";
-import { drizzle } from "drizzle-orm/libsql";
+
+import { createClient } from "@libsql/client/http";
+import { drizzle } from "drizzle-orm/libsql/http";
 import { Actions } from "../server/src/actions.js";
 import { migrations } from "../server/src/migrations.js";
 import * as schema from "../server/src/schema.js";

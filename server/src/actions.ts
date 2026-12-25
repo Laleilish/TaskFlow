@@ -1,4 +1,5 @@
-import { defineAction, z, type ActionsModule } from "@hatch/space-sdk";
+
+import { defineAction, z, type ActionsModule } from "../../vendor/space-sdk/index.js";
 import { asc, eq } from "drizzle-orm";
 import * as schema from "./schema.js";
 
