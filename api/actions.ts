@@ -1,9 +1,8 @@
-
-import { createClient } from "@libsql/client/http";
-import { drizzle } from "drizzle-orm/libsql/http";
-import { Actions } from "../server/src/actions.js";
-import { migrations } from "../server/src/migrations.js";
-import * as schema from "../server/src/schema.js";
+import { createClient } from '@libsql/client/http';
+import { drizzle } from 'drizzle-orm/libsql/http';
+import { Actions } from '../server/src/actions.js';
+import { migrations } from '../server/src/migrations.js';
+import * as schema from '../server/src/schema.js';
 
 let ready: Promise<any> | null = null;
 
@@ -11,7 +10,7 @@ async function initDb(): Promise<any> {
   const url = process.env.TURSO_DATABASE_URL;
   if (!url) {
     throw new Error(
-      "TURSO_DATABASE_URL belum diisi. Isi environment variable itu (dan TURSO_AUTH_TOKEN) di Vercel, lalu redeploy.",
+      'TURSO_DATABASE_URL belum diisi. Isi environment variable itu (dan TURSO_AUTH_TOKEN) di Vercel, lalu redeploy.',
     );
   }
   const client = createClient({
@@ -19,12 +18,10 @@ async function initDb(): Promise<any> {
     authToken: process.env.TURSO_AUTH_TOKEN,
   });
   await client.execute(
-    "CREATE TABLE IF NOT EXISTS __migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
+    'CREATE TABLE IF NOT EXISTS __migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)',
   );
   const applied = new Set(
-    (await client.execute("SELECT name FROM __migrations")).rows.map(
-      (row) => String(row.name),
-    ),
+    (await client.execute('SELECT name FROM __migrations')).rows.map((row) => String(row.name)),
   );
   for (const migration of migrations) {
     if (applied.has(migration.name)) continue;
@@ -32,11 +29,11 @@ async function initDb(): Promise<any> {
       [
         ...migration.statements,
         {
-          sql: "INSERT INTO __migrations (name, applied_at) VALUES (?, ?)",
+          sql: 'INSERT INTO __migrations (name, applied_at) VALUES (?, ?)',
           args: [migration.name, Date.now()],
         },
       ],
-      "write",
+      'write',
     );
   }
   return drizzle(client, { schema });
@@ -60,10 +57,7 @@ export async function POST(req: Request): Promise<Response> {
     };
     const def = (Actions as Record<string, any>)[action];
     if (!def) {
-      return Response.json(
-        { error: `Action tidak dikenal: ${action}` },
-        { status: 404 },
-      );
+      return Response.json({ error: `Action tidak dikenal: ${action}` }, { status: 404 });
     }
     const db = await getDb();
     const ctx = { db: () => db, invalidateQueries: () => {} };
@@ -72,9 +66,6 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json(result);
   } catch (err: any) {
     console.error(err);
-    return Response.json(
-      { error: err?.message ?? "Server error" },
-      { status: 500 },
-    );
+    return Response.json({ error: err?.message ?? 'Server error' }, { status: 500 });
   }
 }

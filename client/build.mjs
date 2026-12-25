@@ -5,6 +5,6 @@
 // canonical Bun.build() configuration (entrypoint, outdir, NODE_ENV
 // define, asset naming, tailwind plugin).
 
-import { buildClient } from "@hatch/space-sdk/build";
+import { buildClient } from '@hatch/space-sdk/build';
 
 await buildClient();

@@ -6,8 +6,8 @@
 // pulls in any server runtime (bun:sqlite, file APIs, etc.). With
 // `verbatimModuleSyntax: true`, dropping `type` is a compile error.
 
-import type { Actions } from "../../server/src/actions";
-import { createActionClient } from "@hatch/space-sdk/client";
+import type { Actions } from '../../server/src/actions';
+import { createActionClient } from '@hatch/space-sdk/client';
 
 export const api = createActionClient<typeof Actions>();
 
@@ -17,4 +17,4 @@ export const api = createActionClient<typeof Actions>();
 //     type Article = ApiResponse<typeof api, "listArticles">["articles"][number];
 //
 // They are also available directly from "@hatch/space-sdk/client".
-export type { ApiRequest, ApiResponse } from "@hatch/space-sdk/client";
+export type { ApiRequest, ApiResponse } from '@hatch/space-sdk/client';

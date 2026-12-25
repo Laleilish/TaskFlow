@@ -1,15 +1,18 @@
+import { defineAction, z, type ActionsModule } from '../../vendor/space-sdk/index.js';
+import { asc, eq } from 'drizzle-orm';
+import * as schema from './schema.js';
 
-import { defineAction, z, type ActionsModule } from "../../vendor/space-sdk/index.js";
-import { asc, eq } from "drizzle-orm";
-import * as schema from "./schema.js";
-
-const priority = z.enum(["high", "medium", "low"]);
-const status = z.enum(["todo", "in_progress", "done"]);
-const appearance = z.enum(["light", "dark", "system"]);
+const priority = z.enum(['high', 'medium', 'low']);
+const status = z.enum(['todo', 'in_progress', 'done']);
+const appearance = z.enum(['light', 'dark', 'system']);
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const scheduleDay = z.number().int().min(1).max(7);
 const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-const taskPhoto = z.string().max(4_500_000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/).nullable();
+const taskPhoto = z
+  .string()
+  .max(4_500_000)
+  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/)
+  .nullable();
 
 const taskShape = z.object({
   id: z.number(),
@@ -64,7 +67,7 @@ const okResponse = z.object({ ok: z.literal(true) });
 const idResponse = z.object({ id: z.number() });
 
 function cleanText(value: string): string {
-  return value.trim().replace(/\s+/g, " ");
+  return value.trim().replace(/\s+/g, ' ');
 }
 
 export const Actions = {
@@ -85,7 +88,11 @@ export const Actions = {
       const scheduleRows = await db
         .select()
         .from(schema.schedules)
-        .orderBy(asc(schema.schedules.dayOfWeek), asc(schema.schedules.startTime), asc(schema.schedules.id));
+        .orderBy(
+          asc(schema.schedules.dayOfWeek),
+          asc(schema.schedules.startTime),
+          asc(schema.schedules.id),
+        );
       const categoryRows = await db
         .select()
         .from(schema.categories)
@@ -131,10 +138,10 @@ export const Actions = {
           created_at: item.createdAt.toISOString(),
         })),
         settings: {
-          appearance: prefs?.appearance ?? "system",
-          default_priority: prefs?.defaultPriority ?? "medium",
+          appearance: prefs?.appearance ?? 'system',
+          default_priority: prefs?.defaultPriority ?? 'medium',
           default_category_id: prefs?.defaultCategoryId ?? null,
-          profile_name: prefs?.profileName ?? "",
+          profile_name: prefs?.profileName ?? '',
         },
       };
     },
@@ -143,7 +150,7 @@ export const Actions = {
   createSchedule: defineAction({
     request: z.object({
       title: z.string().min(1).max(160),
-      description: z.string().max(1000).default(""),
+      description: z.string().max(1000).default(''),
       day_of_week: scheduleDay,
       start_time: clockTime,
       end_time: clockTime.nullable().default(null),
@@ -165,7 +172,7 @@ export const Actions = {
         })
         .returning({ id: schema.schedules.id });
       const inserted = rows[0];
-      if (!inserted) throw new Error("Schedule could not be saved");
+      if (!inserted) throw new Error('Schedule could not be saved');
       ctx.invalidateQueries();
       return { id: inserted.id };
     },
@@ -227,12 +234,12 @@ export const Actions = {
   createTask: defineAction({
     request: z.object({
       title: z.string().min(1).max(160),
-      description: z.string().max(2000).default(""),
+      description: z.string().max(2000).default(''),
       photo_data_url: taskPhoto.default(null),
       deadline_at: z.string().datetime(),
       deadline_timezone: z.string().min(1).max(80),
       priority,
-      status: status.default("todo"),
+      status: status.default('todo'),
       category_id: z.number().int().positive().nullable().default(null),
       category_name: z.string().max(60).optional(),
       category_color: color.optional(),
@@ -241,7 +248,7 @@ export const Actions = {
     async handler(ctx, args): Promise<z.infer<typeof idResponse>> {
       const db = ctx.db<typeof schema>();
       let categoryId = args.category_id;
-      const newCategoryName = cleanText(args.category_name ?? "");
+      const newCategoryName = cleanText(args.category_name ?? '');
       if (!categoryId && newCategoryName) {
         const existing = await db.select().from(schema.categories);
         const match = existing.find(
@@ -252,7 +259,7 @@ export const Actions = {
         } else {
           const categoryRows = await db
             .insert(schema.categories)
-            .values({ name: newCategoryName, color: args.category_color ?? "#176b87" })
+            .values({ name: newCategoryName, color: args.category_color ?? '#176b87' })
             .returning({ id: schema.categories.id });
           categoryId = categoryRows[0]?.id ?? null;
         }
@@ -270,13 +277,13 @@ export const Actions = {
           priority: args.priority,
           status: args.status,
           categoryId,
-          completedAt: args.status === "done" ? now : null,
+          completedAt: args.status === 'done' ? now : null,
           createdAt: now,
           updatedAt: now,
         })
         .returning({ id: schema.tasks.id });
       const inserted = rows[0];
-      if (!inserted) throw new Error("Task could not be saved");
+      if (!inserted) throw new Error('Task could not be saved');
       ctx.invalidateQueries();
       return { id: inserted.id };
     },
@@ -300,7 +307,7 @@ export const Actions = {
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
       let categoryId = args.category_id;
-      const newCategoryName = cleanText(args.category_name ?? "");
+      const newCategoryName = cleanText(args.category_name ?? '');
       if (!categoryId && newCategoryName) {
         const existing = await db.select().from(schema.categories);
         const match = existing.find(
@@ -311,7 +318,7 @@ export const Actions = {
         } else {
           const categoryRows = await db
             .insert(schema.categories)
-            .values({ name: newCategoryName, color: args.category_color ?? "#176b87" })
+            .values({ name: newCategoryName, color: args.category_color ?? '#176b87' })
             .returning({ id: schema.categories.id });
           categoryId = categoryRows[0]?.id ?? null;
         }
@@ -322,10 +329,7 @@ export const Actions = {
         .where(eq(schema.tasks.id, args.id))
         .limit(1);
       const previous = previousRows[0];
-      const completedAt =
-        args.status === "done"
-          ? previous?.completedAt ?? new Date()
-          : null;
+      const completedAt = args.status === 'done' ? (previous?.completedAt ?? new Date()) : null;
       await db
         .update(schema.tasks)
         .set({
@@ -355,7 +359,7 @@ export const Actions = {
         .update(schema.tasks)
         .set({
           status: args.status,
-          completedAt: args.status === "done" ? new Date() : null,
+          completedAt: args.status === 'done' ? new Date() : null,
           updatedAt: new Date(),
         })
         .where(eq(schema.tasks.id, args.id));
@@ -413,7 +417,7 @@ export const Actions = {
         .values({ name, color: args.color })
         .returning({ id: schema.categories.id });
       const inserted = rows[0];
-      if (!inserted) throw new Error("Category could not be saved");
+      if (!inserted) throw new Error('Category could not be saved');
       ctx.invalidateQueries();
       return { id: inserted.id };
     },
@@ -425,8 +429,14 @@ export const Actions = {
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
       await db.batch([
-        db.update(schema.tasks).set({ categoryId: null, updatedAt: new Date() }).where(eq(schema.tasks.categoryId, args.id)),
-        db.update(schema.settings).set({ defaultCategoryId: null }).where(eq(schema.settings.defaultCategoryId, args.id)),
+        db
+          .update(schema.tasks)
+          .set({ categoryId: null, updatedAt: new Date() })
+          .where(eq(schema.tasks.categoryId, args.id)),
+        db
+          .update(schema.settings)
+          .set({ defaultCategoryId: null })
+          .where(eq(schema.settings.defaultCategoryId, args.id)),
         db.delete(schema.categories).where(eq(schema.categories.id, args.id)),
       ]);
       ctx.invalidateQueries();

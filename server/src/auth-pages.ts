@@ -1,4 +1,4 @@
-﻿// Halaman gerbang login dan setup TaskFlow (HTML + CSS inline).
+// Halaman gerbang login dan setup TaskFlow (HTML + CSS inline).
 //
 // Dipisah dari middleware.ts supaya logika sesi/auth dan tampilan tidak
 // tercampur: ubah desain di sini tanpa menyentuh pemeriksaan cookie.
@@ -7,9 +7,9 @@
 // input mengikuti tema terang/gelap yang dipilih di aplikasi.
 
 const PAGE_HEADERS = {
-  "content-type": "text/html; charset=utf-8",
-  "cache-control": "no-store",
-  "x-robots-tag": "noindex",
+  'content-type': 'text/html; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-robots-tag': 'noindex',
 };
 
 // Token dan gaya dasar disalin dari client/src/theme.css supaya halaman
@@ -207,7 +207,7 @@ ${THEME_SCRIPT}
     <span class="kicker">Ruang kerja</span>
     <h1>Masuk ke TaskFlow</h1>
     <p class="subtitle">Masuk untuk membuka tugas, jadwal, dan kalendermu.</p>
-    ${error ? '<p class="error" role="alert">Username atau password salah. Coba lagi ya.</p>' : ""}
+    ${error ? '<p class="error" role="alert">Username atau password salah. Coba lagi ya.</p>' : ''}
     <form method="post" action="/api/login">
       <label class="field">
         <span>Username</span>

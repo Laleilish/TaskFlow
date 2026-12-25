@@ -9,34 +9,28 @@
 // Request API tanpa sesi valid dibalas 401 JSON, halaman biasa dibalas
 // halaman login. Kalau env belum diisi, situs sengaja ditutup
 // (fail-closed) dengan pesan penjelasan, bukan dibuka untuk umum.
-import {
-  getCredentials,
-  readSessionCookie,
-  verifySessionToken,
-} from "./server/src/auth.js";
+import { getCredentials, readSessionCookie, verifySessionToken } from './server/src/auth.js';
 
-import { loginPage, setupPage } from "./server/src/auth-pages.js";
+import { loginPage, setupPage } from './server/src/auth-pages.js';
 
-export default async function middleware(
-  request: Request,
-): Promise<Response | undefined> {
+export default async function middleware(request: Request): Promise<Response | undefined> {
   const url = new URL(request.url);
   // Endpoint login/logout harus bisa diakses tanpa sesi.
-  if (url.pathname === "/api/login" || url.pathname === "/api/logout") {
+  if (url.pathname === '/api/login' || url.pathname === '/api/logout') {
     return undefined;
   }
   if (!getCredentials()) return setupPage();
-  const token = readSessionCookie(request.headers.get("cookie"));
+  const token = readSessionCookie(request.headers.get('cookie'));
   if (await verifySessionToken(token)) return undefined;
-  if (url.pathname.startsWith("/api/")) {
+  if (url.pathname.startsWith('/api/')) {
     return Response.json(
-      { error: "Unauthorized" },
-      { status: 401, headers: { "cache-control": "no-store" } },
+      { error: 'Unauthorized' },
+      { status: 401, headers: { 'cache-control': 'no-store' } },
     );
   }
-  return loginPage(url.searchParams.get("error") === "1");
+  return loginPage(url.searchParams.get('error') === '1');
 }
 
 export const config = {
-  matcher: "/((?!_vercel/).*)",
+  matcher: '/((?!_vercel/).*)',
 };

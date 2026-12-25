@@ -1,13 +1,13 @@
-import { spaceQueryClient } from "@hatch/space-sdk/client";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { App } from "./App";
-import "./theme.css";
+import { spaceQueryClient } from '@hatch/space-sdk/client';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
+import './theme.css';
 
-const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
+const rootEl = document.querySelector<HTMLElement>('[data-generated-space-root]');
 if (!rootEl) {
-  throw new Error("missing generated space root element");
+  throw new Error('missing generated space root element');
 }
 
 // If you edit this file: keep `<QueryClientProvider client={spaceQueryClient}>`

@@ -10,7 +10,7 @@
 // Modul ini hanya memakai Web API (crypto.subtle, btoa, TextEncoder)
 // supaya bisa jalan di Edge middleware maupun serverless function.
 
-export const SESSION_COOKIE = "taskflow_session";
+export const SESSION_COOKIE = 'taskflow_session';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 hari, dalam detik
 
 export function getCredentials(): { user: string; password: string } | null {
@@ -38,33 +38,24 @@ export function checkCredentials(username: string, password: string): boolean {
 }
 
 function base64UrlEncode(bytes: Uint8Array): string {
-  let binary = "";
+  let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 async function sign(payload: string): Promise<string> {
   const creds = getCredentials();
-  if (!creds) throw new Error("TASKFLOW_USER/TASKFLOW_PASSWORD belum diisi");
-  const material = new TextEncoder().encode(
-    `taskflow-session:v1:${creds.user}:${creds.password}`,
-  );
-  const digest = await crypto.subtle.digest("SHA-256", material);
+  if (!creds) throw new Error('TASKFLOW_USER/TASKFLOW_PASSWORD belum diisi');
+  const material = new TextEncoder().encode(`taskflow-session:v1:${creds.user}:${creds.password}`);
+  const digest = await crypto.subtle.digest('SHA-256', material);
   const key = await crypto.subtle.importKey(
-    "raw",
+    'raw',
     digest,
-    { name: "HMAC", hash: "SHA-256" },
+    { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ["sign"],
+    ['sign'],
   );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(payload),
-  );
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
   return base64UrlEncode(new Uint8Array(signature));
 }
 
@@ -74,27 +65,23 @@ export async function createSessionToken(): Promise<string> {
   return `${payload}.${await sign(payload)}`;
 }
 
-export async function verifySessionToken(
-  token: string | undefined,
-): Promise<boolean> {
+export async function verifySessionToken(token: string | undefined): Promise<boolean> {
   if (!token || !getCredentials()) return false;
-  const parts = token.split(".");
+  const parts = token.split('.');
   if (parts.length !== 3) return false;
   const [version, expiryText, signature] = parts;
-  if (version !== "v1" || !expiryText || !signature) return false;
+  if (version !== 'v1' || !expiryText || !signature) return false;
   const expiry = Number(expiryText);
   if (!Number.isFinite(expiry) || expiry < Date.now()) return false;
   const expected = await sign(`v1.${expiryText}`);
   return safeEqual(signature, expected);
 }
 
-export function readSessionCookie(
-  cookieHeader: string | null,
-): string | undefined {
+export function readSessionCookie(cookieHeader: string | null): string | undefined {
   if (!cookieHeader) return undefined;
-  for (const part of cookieHeader.split(";")) {
-    const [name, ...rest] = part.trim().split("=");
-    if (name === SESSION_COOKIE) return rest.join("=");
+  for (const part of cookieHeader.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name === SESSION_COOKIE) return rest.join('=');
   }
   return undefined;
 }
