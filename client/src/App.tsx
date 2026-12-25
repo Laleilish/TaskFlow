@@ -194,8 +194,7 @@ export function App() {
     return (
       <main className="loading-screen" role="status" aria-live="polite" aria-busy="true">
         <div className="loading-line" />
-        <p>Tunggu Sebentar...</p>
-        <p>Sedang Menyiapkan ruang kerja</p>
+        <p>Sedang Menyiapkan ruang kerja...</p>
       </main>
     );
   if (workspaceQuery.error || !workspaceQuery.data)
