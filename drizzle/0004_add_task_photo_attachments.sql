@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `photo_data_url` text;

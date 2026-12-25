@@ -1,18 +1,79 @@
-# Jadwal Tugas CukuP 📝✨
+# TaskFlow
 
-Web untuk membantu Anda mencatat, mengelola, dan melihat jadwal tugas dengan mudah. Dibangun dengan Next.js, Tailwind CSS.
+Aplikasi manajemen tugas kuliah pribadi: daftar tugas per kategori mata kuliah,
+deadline, prioritas, status, lampiran foto di deskripsi tugas, papan jadwal
+mingguan (drag-and-drop), dan tema terang/gelap/sistem.
 
-**[Lihat Demo Langsung](https://jadwal-tugas.vercel.app/)** 🚀 
+## Stack
 
+- React 19 + TypeScript
+- Tailwind CSS 4
+- TanStack React Query
+- Drizzle ORM + SQLite
+- Zod
+- Bun (build & runtime server)
 
-## ✨ Fitur Utama
+## Menjalankan di lokal
 
-* **Tambah Tugas**: Input nama tugas, tanggal deadline, waktu deadline (opsional), dan link lampiran (opsional).
-* **Lihat Daftar Tugas**: Tampilan tabel yang rapi dan mudah dibaca.
-* **Tampilan Kalender Bulanan**: Visualisasikan tugas dalam format kalender.
-* **Hapus Tugas**: Mudah menghapus tugas yang sudah selesai atau tidak relevan.
-* **Pilihan Tampilan**: Beralih dengan mudah antara tampilan Daftar dan Kalender.
-* **Filter Tugas (Mode Daftar)**: Lihat semua tugas, tugas bulan ini, atau tugas bulan depan.
-* **Dark Mode**: Tampilan gelap yang nyaman di mata, dengan preferensi disimpan di browser.
-* **Desain Responsif**: Tampilan optimal di berbagai ukuran layar (desktop, tablet, mobile).
-* **Penyimpanan Permanen**: Data tugas disimpan dengan aman di Vercel KV (Redis).
+Butuh [Bun](https://bun.sh) terpasang. Dari folder proyek ini:
+
+```bash
+bun install
+bun run start
+```
+
+Lalu buka http://localhost:3000 di browser.
+
+- `bun run start` = build client lalu jalankan server lokal.
+- `bun run serve` = jalankan server saja (client sudah ter-build).
+- Port bisa diganti lewat environment variable `PORT`, mis. `PORT=8080 bun run start`.
+- Data tersimpan di file `taskflow.db` (SQLite) di root proyek, dibuat
+  otomatis saat pertama jalan. Hapus file itu kalau mau mulai dari kosong.
+- Versi lokal ini mulai dari database kosong dan tidak terhubung ke data
+  TaskFlow hosted di Muse.
+
+## Struktur
+
+- `client/` — frontend React (`src/App.tsx` UI utama, `src/api.ts` RPC client)
+- `server/` — server actions (`src/actions.ts`), skema database
+  (`src/schema.ts`), migrasi ter-embed (`src/migrations.ts`), dan entry
+  server lokal (`src/local.ts`)
+- `api/actions.ts` — endpoint serverless Vercel (database Turso)
+- `middleware.ts` — gerbang password HTTP Basic Auth untuk deploy Vercel
+- `drizzle/` — migrasi SQL database
+- `vendor/space-sdk/` — pengganti lokal `@hatch/space-sdk` (SDK internal
+  Muse tempat aplikasi ini awalnya dibangun) dengan permukaan API yang sama,
+  supaya aplikasi bisa jalan di luar Muse
+
+## Deploy gratis ke Vercel + Turso
+
+Versi ini sudah disiapkan untuk Vercel: frontend jadi file statis,
+server actions jalan sebagai serverless function di `api/actions.ts`,
+dan databasenya Turso (SQLite cloud, tier gratis 5GB tanpa kartu kredit).
+Skema dan migrasi yang sama dipakai apa adanya, diterapkan otomatis
+saat function pertama kali jalan. Database Turso gratis diarsipkan
+kalau 10 hari sama sekali tidak diakses, jadi buka TaskFlow-nya rutin.
+
+Langkahnya:
+
+1. Buat database di [turso.tech](https://turso.tech) (login pakai GitHub),
+   lalu ambil **Database URL** (`libsql://...`) dan buat **auth token**
+   dari dashboard database tersebut.
+2. Push folder ini ke repo GitHub.
+3. Di [vercel.com](https://vercel.com), **Add New Project**, import repo
+   tersebut. Build command dan output directory sudah diatur di
+   `vercel.json`, tidak perlu diubah.
+4. Sebelum deploy, isi **Environment Variables** (lihat `.env.example`):
+   - `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` dari langkah 1.
+   - `TASKFLOW_USER` dan `TASKFLOW_PASSWORD` untuk gerbang password.
+5. Deploy. Buka URL-nya, browser akan meminta username + password
+   dari langkah 4, lalu TaskFlow siap dipakai dari mana saja.
+
+Penting soal keamanan: TaskFlow tidak punya login sendiri dan URL
+Vercel itu publik, jadi gerbang password di `middleware.ts` wajib
+diisi. Kalau `TASKFLOW_USER`/`TASKFLOW_PASSWORD` kosong, situs sengaja
+ditutup dengan pesan penjelasan, bukan dibuka untuk umum. Jangan
+commit file `.env` asli atau token Turso ke GitHub.
+
+Data di Turso mulai dari kosong, terpisah dari data lokal maupun data
+TaskFlow hosted di Muse.
