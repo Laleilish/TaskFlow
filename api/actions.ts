@@ -1,12 +1,4 @@
-// Endpoint serverless Vercel: POST /api/actions
-// (client memanggil ./actions; vercel.json me-rewrite /actions ke sini.)
-//
-// Database-nya Turso (SQLite cloud), diatur lewat environment variable:
-//   TURSO_DATABASE_URL  contoh: libsql://taskflow-xxxx.turso.io
-//   TURSO_AUTH_TOKEN    token dari dashboard/CLI Turso
-// Migrasi diterapkan otomatis sekali per cold start, dicatat di tabel
-// __migrations, jadi deploy pertama langsung siap tanpa setup manual.
-import { createClient } from "@libsql/client";
+import { createClient } from "@libsql/client/web";
 import { drizzle } from "drizzle-orm/libsql";
 import { Actions } from "../server/src/actions.js";
 import { migrations } from "../server/src/migrations.js";
