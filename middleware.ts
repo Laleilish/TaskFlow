@@ -204,10 +204,9 @@ ${THEME_SCRIPT}
 </head>
 <body>
   <main class="card">
-    <div class="mark" aria-hidden="true">${CHECK_ICON}</div>
     <span class="kicker">Ruang kerja</span>
     <h1>Masuk ke TaskFlow</h1>
-    <p class="subtitle">Masuk untuk melanjutkan ke tugas, jadwal, dan deadline-mu.</p>
+    <p class="subtitle">Masuk untuk melanjutkan ke TaskFlow.</p>
     ${error ? '<p class="error" role="alert">Username atau password salah. Coba lagi ya.</p>' : ""}
     <form method="post" action="/api/login">
       <label class="field">
