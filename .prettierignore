@@ -1,0 +1,28 @@
+# Dependensi & build
+node_modules/
+client/dist/
+dist/
+.bun-cache/
+.vercel/
+
+# Vendor (SDK eksternal yang disalin apa adanya)
+vendor/
+
+# Artefak database & runtime
+data/
+*.db
+*.db-shm
+*.db-wal
+*.tsbuildinfo
+
+# Lockfile & environment
+bun.lock
+package-lock.json
+.env
+.env.*
+
+# Migrasi SQL (dibuat otomatis oleh Drizzle)
+drizzle/
+
+# Aset biner
+client/src/assets/
