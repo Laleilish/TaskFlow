@@ -228,7 +228,7 @@ export function App() {
             <input
               ref={searchInputRef}
               aria-label="Cari tugas"
-              placeholder="Cari judul, deskripsi, kategoriâ€¦"
+              placeholder="Cari judul, deskripsi, kategori"
               value={search}
               onFocus={() => setSearchOpen(true)}
               onChange={(e) => {

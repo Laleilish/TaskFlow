@@ -129,7 +129,7 @@ export function ScheduleForm({
               className="button button-primary"
               disabled={busy || !title.trim() || !startTime}
             >
-              {busy ? 'Menyimpanâ€¦' : 'Simpan jadwal'}
+              {busy ? 'Menyimpan' : 'Simpan jadwal'}
             </button>
           </div>
         </div>

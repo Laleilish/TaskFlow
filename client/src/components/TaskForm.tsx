@@ -201,7 +201,7 @@ export function TaskForm({
             ) : (
               <label className={`photo-add-button ${photoBusy ? 'is-busy' : ''}`}>
                 <Icon name="image" size={18} />
-                <span>{photoBusy ? 'Mengompres fotoâ€¦' : 'Lampirkan foto'}</span>
+                <span>{photoBusy ? 'Mengompres foto' : 'Lampirkan foto'}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -325,7 +325,7 @@ export function TaskForm({
               Batal
             </button>
             <button className="button button-primary" disabled={busy || photoBusy || !title.trim()}>
-              {busy ? 'Menyimpanâ€¦' : photoBusy ? 'Memproses fotoâ€¦' : 'Simpan tugas'}
+              {busy ? 'Menyimpan' : photoBusy ? 'Memproses foto' : 'Simpan tugas'}
             </button>
           </div>
         </div>

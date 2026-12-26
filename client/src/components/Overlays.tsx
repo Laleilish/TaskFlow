@@ -102,7 +102,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy}
           >
-            {busy ? 'Menghapusâ€¦' : 'Hapus'}
+            {busy ? 'Menghapus¦' : 'Hapus'}
           </button>
         </div>
       </section>

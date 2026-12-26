@@ -55,7 +55,7 @@ export function SchedulePage({
         </button>
       </header>
       <div className="schedule-board-note">
-        <span>Seninâ€“Minggu</span>
+        <span>Senin“Minggu</span>
         <p>Geser papan ke samping untuk melihat hari lain. Pindahkan kartu dengan ikon titik.</p>
       </div>
       <div className="week-board-scroll" aria-label="Papan jadwal mingguan">
@@ -108,7 +108,7 @@ export function SchedulePage({
                           <span className="schedule-time">
                             <Icon name="clock" size={13} />
                             {schedule.start_time}
-                            {schedule.end_time ? `â€“${schedule.end_time}` : ''}
+                            {schedule.end_time ? `${schedule.end_time}` : ''}
                           </span>
                           <button
                             className="drag-handle"
@@ -165,7 +165,7 @@ export function SchedulePage({
       ) : null}
       <p className="schedule-hint" aria-live="polite">
         {movingId !== null
-          ? 'Menyimpan perpindahan jadwalâ€¦'
+          ? 'Menyimpan perpindahan jadwal'
           : 'Jadwal ini berulang setiap minggu dan terpisah dari tugas serta kalender.'}
       </p>
     </div>

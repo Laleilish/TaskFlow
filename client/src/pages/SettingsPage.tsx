@@ -227,7 +227,7 @@ export function SettingsPage({
           onClick={() => save.mutate()}
           disabled={save.isPending}
         >
-          {save.isPending ? 'Menyimpanâ€¦' : 'Simpan pengaturan'}
+          {save.isPending ? 'Menyimpan' : 'Simpan pengaturan'}
         </button>
       </div>
       {deleteCategoryId !== null ? (
