@@ -55,7 +55,7 @@ export function SchedulePage({
         </button>
       </header>
       <div className="schedule-board-note">
-        <span>Senin“Minggu</span>
+        <span>Senin-Minggu</span>
         <p>Geser papan ke samping untuk melihat hari lain. Pindahkan kartu dengan ikon titik.</p>
       </div>
       <div className="week-board-scroll" aria-label="Papan jadwal mingguan">
