@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { api } from './api';
 import type { Page, Schedule, Status, Task, TaskPreset } from './types';
 import { motionAllowed } from './lib/motion';
+import { BrandMark } from './components/BrandLogo';
 import { Icon } from './components/Icon';
 import { AppNav } from './components/AppNav';
 import { TaskForm } from './components/TaskForm';
@@ -190,6 +191,7 @@ export function App() {
   if (workspaceQuery.isPending)
     return (
       <main className="loading-screen" role="status" aria-live="polite" aria-busy="true">
+        <BrandMark size={44} className="loading-brand" />
         <div className="loading-line" />
         <p>Sedang Menyiapkan ruang kerja...</p>
       </main>
@@ -219,7 +221,15 @@ export function App() {
       />
       <div className="content-shell">
         <header className="topbar">
-          <div className="mobile-page-title">{title}</div>
+          <button
+            type="button"
+            className="mobile-page-title"
+            onClick={() => navigate('dashboard')}
+            aria-label={`TaskFlow — ${title}`}
+          >
+            <BrandMark size={26} />
+            <span>{title}</span>
+          </button>
           <nav className="topbar-crumbs" aria-label="Breadcrumb">
             <button type="button" onClick={() => navigate('dashboard')}>
               Ruang kerja

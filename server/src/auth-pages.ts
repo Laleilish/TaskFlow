@@ -25,6 +25,8 @@ const BASE_STYLE = `
     --faint: #8c958f;
     --border: #d8dfd9;
     --accent: #176b87;
+    --logo-bg: #18211d;
+    --logo-border: transparent;
     --danger: #c64a32;
     --shadow: 0 18px 50px rgba(25, 38, 31, .11);
     --radius-sm: 10px;
@@ -42,6 +44,8 @@ const BASE_STYLE = `
     --faint: #79857d;
     --border: #303c35;
     --accent: #62b1ca;
+    --logo-bg: #202b25;
+    --logo-border: #303c35;
     --danger: #e47b65;
     --shadow: 0 20px 60px rgba(0, 0, 0, .32);
   }
@@ -56,6 +60,8 @@ const BASE_STYLE = `
       --faint: #79857d;
       --border: #303c35;
       --accent: #62b1ca;
+      --logo-bg: #202b25;
+      --logo-border: #303c35;
       --danger: #e47b65;
       --shadow: 0 20px 60px rgba(0, 0, 0, .32);
     }
@@ -85,12 +91,8 @@ const BASE_STYLE = `
   .mark {
     width: 44px;
     height: 44px;
-    display: grid;
-    place-items: center;
+    display: block;
     margin-bottom: 18px;
-    border-radius: 50%;
-    background: var(--surface-2);
-    color: var(--accent);
   }
   .kicker {
     color: var(--dim);
@@ -184,8 +186,8 @@ const BASE_STYLE = `
 // ke localStorage); tanpa pilihan tersimpan, ikut tema sistem.
 const THEME_SCRIPT = `<script>try{var t=localStorage.getItem("taskflow-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>`;
 
-const CHECK_ICON = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>`;
-const LOCK_ICON = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const BRAND_FAVICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='.5' y='.5' width='31' height='31' rx='8.5' fill='%2318211d' stroke='%23303c35'/%3E%3Crect x='7' y='7.5' width='18' height='3.6' rx='1.8' fill='%23f4f7f3'/%3E%3Crect x='7' y='13.8' width='6.8' height='3.6' rx='1.8' fill='%2362b1ca'/%3E%3Ccircle cx='8.8' cy='21.9' r='1.8' fill='%2362b1ca' fill-opacity='.55'/%3E%3Cpath d='M14.6 20.1 17.5 23 23.4 15.2' stroke='%236db88a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E`;
+const BRAND_MARK = `<svg aria-hidden="true" width="44" height="44" viewBox="0 0 32 32" fill="none"><rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="var(--logo-bg, #18211d)" stroke="var(--logo-border, transparent)" stroke-width="1"/><rect x="7" y="7.5" width="18" height="3.6" rx="1.8" fill="#f4f7f3"/><rect x="7" y="13.8" width="6.8" height="3.6" rx="1.8" fill="#62b1ca"/><circle cx="8.8" cy="21.9" r="1.8" fill="#62b1ca" fill-opacity="0.55"/><path d="M14.6 20.1 17.5 23 23.4 15.2" fill="none" stroke="#6db88a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 export function loginPage(error: boolean): Response {
   const html = `<!doctype html>
@@ -196,14 +198,14 @@ export function loginPage(error: boolean): Response {
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#f4f7f3" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/svg+xml" href="${BRAND_FAVICON}" />
 <title>Masuk Â· TaskFlow</title>
 ${THEME_SCRIPT}
 <style>${BASE_STYLE}</style>
 </head>
 <body>
   <main class="card">
-    <div class="mark" aria-hidden="true">${LOCK_ICON}</div>
+    <div class="mark" aria-hidden="true">${BRAND_MARK}</div>
     <span class="kicker">Ruang kerja</span>
     <h1>Masuk ke TaskFlow</h1>
     <p class="subtitle">Masuk untuk membuka tugas, jadwal, dan kalendermu.</p>
@@ -234,14 +236,14 @@ export function setupPage(): Response {
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#f4f7f3" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/svg+xml" href="${BRAND_FAVICON}" />
 <title>TaskFlow belum dikunci</title>
 ${THEME_SCRIPT}
 <style>${BASE_STYLE}</style>
 </head>
 <body>
   <main class="card">
-    <div class="mark" aria-hidden="true">${CHECK_ICON}</div>
+    <div class="mark" aria-hidden="true">${BRAND_MARK}</div>
     <span class="kicker">Ruang kerja</span>
     <h1>TaskFlow belum dikunci</h1>
     <p class="subtitle">Isi <code>TASKFLOW_USER</code> dan <code>TASKFLOW_PASSWORD</code> di

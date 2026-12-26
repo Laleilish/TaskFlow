@@ -31,6 +31,8 @@
   --border: #d8dfd9;
   --accent: #176b87;
   --accent-ink: #ffffff;
+  --logo-bg: #18211d;
+  --logo-border: transparent;
   --danger: #c64a32;
   --warning: #b47814;
   --success: #417a59;
@@ -74,6 +76,8 @@
   --border: #303c35;
   --accent: #62b1ca;
   --accent-ink: #0d191d;
+  --logo-bg: #202b25;
+  --logo-border: #303c35;
   --danger: #e47b65;
   --warning: #d7a64a;
   --success: #6db88a;
@@ -92,6 +96,8 @@
     --border: #303c35;
     --accent: #62b1ca;
     --accent-ink: #0d191d;
+    --logo-bg: #202b25;
+    --logo-border: #303c35;
     --danger: #e47b65;
     --warning: #d7a64a;
     --success: #6db88a;
@@ -191,7 +197,52 @@ p {
   backdrop-filter: blur(12px);
 }
 .mobile-page-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font: 700 17px/1 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.brand-mark {
+  flex: 0 0 auto;
+  display: block;
+}
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 760;
+  letter-spacing: -0.032em;
+  line-height: 1;
+  color: var(--text);
+}
+.brand-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  transition:
+    opacity var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+.brand-button:hover {
+  opacity: 0.86;
+}
+.brand-button:active {
+  transform: scale(0.98);
+}
+.loading-brand {
+  margin-bottom: 18px;
 }
 .topbar-crumbs {
   display: none;
@@ -1670,7 +1721,7 @@ p {
     background: var(--surface);
   }
   .sidebar-top {
-    padding: 0 4px 20px;
+    padding: 0 4px 22px;
   }
   .sidebar-label {
     margin: 0 8px 10px;

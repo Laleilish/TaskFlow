@@ -1,5 +1,6 @@
 import type { Category, IconName, Page, TaskPreset } from '../types';
 import { canLogout, logout } from '../lib/session';
+import { BrandLogo } from './BrandLogo';
 import { Icon } from './Icon';
 
 export function AppNav({
@@ -27,8 +28,16 @@ export function AppNav({
     <>
       <aside className="sidebar">
         <div className="sidebar-top">
-          <p className="sidebar-label">Ruang kerja</p>
+          <button
+            type="button"
+            className="brand-button"
+            onClick={() => onNavigate('dashboard')}
+            aria-label="TaskFlow — kembali ke Beranda"
+          >
+            <BrandLogo />
+          </button>
         </div>
+        <p className="sidebar-label">Ruang kerja</p>
         <nav aria-label="Navigasi utama">
           {item(page === 'dashboard', 'home', 'Beranda', () => onNavigate('dashboard'))}
           {item(page === 'tasks', 'list', 'Semua tugas', () => onNavigate('tasks', 'all'))}
