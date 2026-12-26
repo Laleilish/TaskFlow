@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import type { Task } from '../types';
 import { addDays, dateAtMidnight, formatLongDate, getGreeting, localDateKey } from '../lib/format';
 import { motionAllowed } from '../lib/motion';
+import { CalendarPanel } from '../components/CalendarPanel';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { TaskRow } from '../components/TaskRow';
@@ -91,39 +92,7 @@ export function Dashboard({
           Tambah tugas
         </button>
       </header>
-      <section className="focus-panel" aria-labelledby="week-title">
-        <div className="focus-header">
-          <div>
-            <span className="section-kicker">Fokus utama</span>
-            <h2 id="week-title">7 hari ke depan</h2>
-          </div>
-          <div
-            ref={ringRef}
-            className="progress-ring"
-            style={{ '--progress': `${progress * 3.6}deg` } as React.CSSProperties}
-          >
-            <span ref={ringValueRef}>{progress}%</span>
-          </div>
-        </div>
-        {weekTasks.length ? (
-          <div className="focus-list">
-            {weekTasks.map((task) => (
-              <TaskRow key={task.id} task={task} onToggle={onToggle} onEdit={onEdit} compact />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="Belum ada deadline dalam 7 hari"
-            body="Tambahkan tugas untuk mengubah daftar kosong ini menjadi rencana yang jelas."
-            action={
-              <button className="button button-secondary" onClick={onAdd}>
-                <Icon name="plus" />
-                Tambah tugas pertama
-              </button>
-            }
-          />
-        )}
-      </section>
+
       <section className="summary-strip" aria-label="Ringkasan tugas">
         <div>
           <strong>{tasks.length}</strong>
@@ -138,26 +107,79 @@ export function Dashboard({
           <span>Selesai</span>
         </div>
       </section>
-      <section className="upcoming-section">
-        <div className="section-heading">
-          <div>
-            <span className="section-kicker">Setelah 7 hari</span>
-            <h2>Mendatang</h2>
-          </div>
-          <button className="text-button" onClick={onSeeAll}>
-            Lihat semua <Icon name="arrow" size={15} />
-          </button>
+
+      <div className="dashboard-main">
+        <div className="dashboard-primary">
+          <section className="focus-panel" aria-labelledby="week-title">
+            <div className="focus-header">
+              <div>
+                <span className="section-kicker">Fokus utama</span>
+                <h2 id="week-title">7 hari ke depan</h2>
+                <p className="focus-caption">
+                  {weekTasks.length
+                    ? `${doneThisWeek} dari ${weekTasks.length} tugas selesai`
+                    : 'Belum ada tugas pada rentang ini'}
+                </p>
+              </div>
+              <div
+                ref={ringRef}
+                className="progress-ring"
+                style={{ '--progress': `${progress * 3.6}deg` } as React.CSSProperties}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                aria-label="Progress penyelesaian tugas 7 hari ke depan"
+              >
+                <span ref={ringValueRef}>{progress}%</span>
+              </div>
+            </div>
+            {weekTasks.length ? (
+              <div className="focus-list">
+                {weekTasks.map((task) => (
+                  <TaskRow key={task.id} task={task} onToggle={onToggle} onEdit={onEdit} compact />
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                title="Belum ada deadline dalam 7 hari"
+                body="Tambahkan tugas untuk mengubah daftar kosong ini menjadi rencana yang jelas."
+                action={
+                  <button className="button button-secondary" onClick={onAdd}>
+                    <Icon name="plus" />
+                    Tambah tugas pertama
+                  </button>
+                }
+              />
+            )}
+          </section>
+
+          <section className="upcoming-section">
+            <div className="section-heading">
+              <div>
+                <span className="section-kicker">Setelah 7 hari</span>
+                <h2>Mendatang</h2>
+              </div>
+              <button className="text-button" onClick={onSeeAll}>
+                Lihat semua <Icon name="arrow" size={15} />
+              </button>
+            </div>
+            {upcoming.length ? (
+              <div className="task-list">
+                {upcoming.map((task) => (
+                  <TaskRow key={task.id} task={task} onToggle={onToggle} onEdit={onEdit} />
+                ))}
+              </div>
+            ) : (
+              <p className="quiet-note">Belum ada tugas setelah 7 hari ke depan.</p>
+            )}
+          </section>
         </div>
-        {upcoming.length ? (
-          <div className="task-list">
-            {upcoming.map((task) => (
-              <TaskRow key={task.id} task={task} onToggle={onToggle} onEdit={onEdit} />
-            ))}
-          </div>
-        ) : (
-          <p className="quiet-note">Belum ada tugas setelah 7 hari ke depan.</p>
-        )}
-      </section>
+
+        <div className="dashboard-calendar">
+          <CalendarPanel tasks={tasks} onToggle={onToggle} onEdit={onEdit} />
+        </div>
+      </div>
     </div>
   );
 }

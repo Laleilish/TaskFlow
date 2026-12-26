@@ -33,7 +33,6 @@ export function AppNav({
           {item(page === 'dashboard', 'home', 'Beranda', () => onNavigate('dashboard'))}
           {item(page === 'tasks', 'list', 'Semua tugas', () => onNavigate('tasks', 'all'))}
           {item(page === 'schedule', 'board', 'Jadwal', () => onNavigate('schedule'))}
-          {item(page === 'calendar', 'calendar', 'Kalender', () => onNavigate('calendar'))}
         </nav>
         {categories.length ? (
           <div className="sidebar-categories">
@@ -55,7 +54,6 @@ export function AppNav({
         {item(page === 'dashboard', 'home', 'Beranda', () => onNavigate('dashboard'))}
         {item(page === 'tasks', 'list', 'Tugas', () => onNavigate('tasks', 'all'))}
         {item(page === 'schedule', 'board', 'Jadwal', () => onNavigate('schedule'))}
-        {item(page === 'calendar', 'calendar', 'Kalender', () => onNavigate('calendar'))}
         {item(page === 'settings', 'settings', 'Atur', () => onNavigate('settings'))}
       </nav>
       <button

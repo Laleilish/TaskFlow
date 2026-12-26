@@ -193,6 +193,37 @@ p {
 .mobile-page-title {
   font: 700 17px/1 var(--font-display);
 }
+.topbar-crumbs {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+.topbar-crumbs button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  transition: color var(--dur-fast) ease;
+}
+.topbar-crumbs button:hover {
+  color: var(--text);
+}
+.topbar-crumbs .crumb-sep {
+  color: var(--faint);
+}
+.topbar-crumbs strong {
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .search-box {
   display: none;
   align-items: center;
@@ -255,7 +286,7 @@ p {
   min-height: 76px;
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   border-top: 1px solid var(--border);
   backdrop-filter: blur(14px);
@@ -373,7 +404,7 @@ p {
 
 .dashboard-heading,
 .page-heading {
-  padding: 30px 0 24px;
+  padding: 20px 0 24px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -442,6 +473,27 @@ p {
 }
 .focus-list {
   border-top: 1px solid var(--border);
+}
+.focus-caption {
+  margin-top: 7px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.dashboard-page {
+  width: min(1180px, 100%);
+}
+.dashboard-main {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+.dashboard-primary {
+  min-width: 0;
+  display: grid;
+  gap: 26px;
+}
+.dashboard-calendar {
+  min-width: 0;
 }
 
 .task-row {
@@ -578,15 +630,17 @@ p {
 }
 
 .summary-strip {
-  margin: 20px 0 34px;
+  margin: 0 0 30px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 .summary-strip > div {
-  padding: 16px 8px;
+  padding: 14px 12px;
   border-right: 1px solid var(--border);
+  min-width: 0;
 }
 .summary-strip > div:last-child {
   border-right: 0;
@@ -596,12 +650,16 @@ p {
   font-family: var(--font-display);
   font-size: 24px;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .summary-strip span {
   display: block;
-  margin-top: 7px;
+  margin-top: 6px;
+  overflow: hidden;
   color: var(--dim);
   font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .section-heading {
   display: flex;
@@ -900,40 +958,52 @@ p {
   text-align: center;
 }
 
-.calendar-layout {
-  display: grid;
-  gap: 24px;
-}
 .calendar-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 30px rgba(25, 38, 31, 0.05);
-  padding: 14px;
+  padding: 16px;
   border-radius: var(--radius);
 }
 .calendar-toolbar {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 2px 0 14px;
+  gap: 8px 10px;
+  padding: 0 0 12px;
 }
 .calendar-toolbar h2 {
-  font-size: 18px;
+  margin-top: 3px;
+  font-size: 17px;
   text-transform: capitalize;
 }
-.calendar-toolbar .icon-button:first-child {
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.calendar-controls .icon-button {
+  width: 32px;
+  height: 32px;
+}
+.calendar-prev {
   transform: rotate(180deg);
+}
+.calendar-today-button {
+  padding: 6px 7px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
+  gap: 2px;
 }
 .calendar-blank {
   aspect-ratio: 1;
 }
 .weekday-row {
-  padding-bottom: 8px;
+  padding-bottom: 6px;
 }
 .weekday-row span {
   text-align: center;
@@ -947,13 +1017,14 @@ p {
   min-width: 0;
   border: 0;
   background: transparent;
-  border-radius: 50%;
+  border-radius: var(--radius-xs);
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 2px;
-  font-size: 13px;
+  font-size: 12px;
   position: relative;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease;
 }
 .calendar-grid > button:hover {
   background: var(--surface-2);
@@ -969,25 +1040,40 @@ p {
   box-shadow: inset 0 0 0 1.5px var(--bg);
 }
 .calendar-grid > button i {
-  min-width: 14px;
-  height: 14px;
-  padding: 0 3px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-xs);
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
   background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 8px;
+  color: transparent;
+  font-size: 0;
   font-style: normal;
-  font-weight: 800;
+  transform: translateX(-50%);
+}
+.calendar-grid > button.selected i {
+  background: var(--bg);
 }
 .calendar-agenda {
-  padding-bottom: 18px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 .calendar-agenda h2 {
-  margin: 4px 0 14px;
-  font-size: 21px;
+  margin: 4px 0 10px;
+  font-size: 15px;
   text-transform: capitalize;
+}
+.calendar-agenda .task-list {
+  border-top: 0;
+}
+.calendar-agenda .task-row {
+  padding-block: 11px;
+}
+.calendar-agenda .quiet-note {
+  padding: 10px 0 2px;
+  border-top: 0;
 }
 
 .settings-page {
@@ -1528,7 +1614,7 @@ p {
   }
   .dashboard-heading,
   .page-heading {
-    padding-top: 44px;
+    padding-top: 26px;
   }
   .filter-bar {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1538,13 +1624,10 @@ p {
     padding-inline: 30px;
   }
   .calendar-card {
-    padding: 22px;
+    padding: 18px;
   }
-  .calendar-grid {
-    gap: 7px;
-  }
-  .calendar-grid > button {
-    font-size: 15px;
+  .dashboard-main {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
   }
   .modal-backdrop {
     align-items: center;
@@ -1568,10 +1651,6 @@ p {
     grid-template-columns: minmax(180px, 0.8fr) minmax(320px, 1.2fr);
     align-items: start;
     gap: 32px;
-  }
-  .calendar-layout {
-    grid-template-columns: minmax(390px, 1.2fr) minmax(280px, 0.8fr);
-    align-items: start;
   }
 }
 
@@ -1668,10 +1747,13 @@ p {
   }
   .topbar {
     height: 70px;
-    justify-content: flex-end;
+    justify-content: space-between;
     padding: 10px 28px;
     background: var(--bg);
     backdrop-filter: none;
+  }
+  .topbar-crumbs {
+    display: flex;
   }
   .search-box,
   .search-box.open {
@@ -1692,7 +1774,7 @@ p {
   }
   .dashboard-heading,
   .page-heading {
-    padding-top: 50px;
+    padding-top: 28px;
   }
   .focus-panel {
     padding-top: 24px;
@@ -1716,7 +1798,7 @@ p {
     gap: 12px;
   }
   .summary-strip {
-    margin-block: 26px 42px;
+    margin-bottom: 32px;
   }
   .summary-strip > div {
     padding: 20px 16px;

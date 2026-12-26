@@ -11,7 +11,6 @@ import { ScheduleForm } from './components/ScheduleForm';
 import { Dashboard } from './pages/Dashboard';
 import { TasksPage } from './pages/TasksPage';
 import { SchedulePage } from './pages/SchedulePage';
-import { CalendarPage } from './pages/CalendarPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 export function App() {
@@ -178,9 +177,7 @@ export function App() {
         ? 'Tugas'
         : page === 'schedule'
           ? 'Jadwal'
-          : page === 'calendar'
-            ? 'Kalender'
-            : 'Pengaturan';
+          : 'Pengaturan';
   const taskError =
     createTask.error ??
     updateTask.error ??
@@ -223,6 +220,15 @@ export function App() {
       <div className="content-shell">
         <header className="topbar">
           <div className="mobile-page-title">{title}</div>
+          <nav className="topbar-crumbs" aria-label="Breadcrumb">
+            <button type="button" onClick={() => navigate('dashboard')}>
+              Ruang kerja
+            </button>
+            <span className="crumb-sep" aria-hidden="true">
+              /
+            </span>
+            <strong aria-current="page">{title}</strong>
+          </nav>
           <div className={`search-box ${searchOpen ? 'open' : ''}`}>
             <Icon name="search" size={17} />
             <input
@@ -286,9 +292,6 @@ export function App() {
                   moveSchedule.isPending ? (moveSchedule.variables?.schedule.id ?? null) : null
                 }
               />
-            ) : null}
-            {page === 'calendar' ? (
-              <CalendarPage tasks={workspace.tasks} onToggle={toggle} onEdit={setEditing} />
             ) : null}
             {page === 'settings' ? (
               <SettingsPage

@@ -8,7 +8,7 @@ export type Schedule = Workspace['schedules'][number];
 
 export type Category = Workspace['categories'][number];
 
-export type Page = 'dashboard' | 'tasks' | 'schedule' | 'calendar' | 'settings';
+export type Page = 'dashboard' | 'tasks' | 'schedule' | 'settings';
 
 export type TaskPreset = 'all' | 'today' | 'upcoming' | 'completed';
 
